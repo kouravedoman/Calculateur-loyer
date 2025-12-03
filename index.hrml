@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Calculateur de loyer / leasing</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 20px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+    }
+
+    h1 {
+      font-size: 22px;
+      margin-bottom: 20px;
+    }
+
+    .form-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+    }
+
+    label {
+      min-width: 90px;
+      font-weight: bold;
+    }
+
+    input[type="number"],
+    select {
+      padding: 6px 8px;
+      font-size: 14px;
+    }
+
+    button {
+      padding: 8px 16px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    #resultat {
+      margin-top: 20px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .erreur {
+      color: red;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Simulateur de loyer / leasing</h1>
+
+  <div class="form-row">
+    <label for="montant">Montant :</label>
+    <input type="number" id="montant" placeholder="Ex : 1200" />
+
+    <label for="duree">Mensualités :</label>
+    <select id="duree">
+      <option value="24">24 mois</option>
+      <option value="36">36 mois</option>
+      <option value="48">48 mois</option>
+      <option value="60">60 mois</option>
+    </select>
+
+    <button id="btn-calcul">Envoyer</button>
+  </div>
+
+  <div id="resultat"></div>
+  <div id="erreur" class="erreur"></div>
+
+  <script>
+    const tranches = [
+      {
+        min: 500,
+        max: 5000,
+        coeff: {24: 5.1008, 36: 3.574, 48: 2.8148, 60: 2.3625}
+      },
+      {
+        min: 5001,
+        max: 7500,
+        coeff: {24: 5.0728, 36: 3.5447, 48: 2.7844, 60: 2.3311}
+      },
+      {
+        min: 7501,
+        max: 15000,
+        coeff: {24: 5.0356, 36: 3.5059, 48: 2.7442, 60: 2.2896}
+      },
+      {
+        min: 15001,
+        max: 300000,
+        coeff: {24: 5.0078, 36: 3.4769, 48: 2.7142, 60: 2.2588}
+      },
+      {
+        min: 30001,
+        max: 500000,
+        coeff: {24: 4.9708, 36: 3.4385, 48: 2.6746, 60: 2.218}
+      },
+      {
+        min: 50001,
+        max: 1000000,
+        coeff: {24: 4.9708, 36: 3.4385, 48: 2.6746, 60: 2.218}
+      },
+      {
+        min: 100001,
+        max: 2000000,
+        coeff: {24: 4.9708, 36: 3.4385, 48: 2.6746, 60: 2.218}
+      },
+      {
+        min: 200001,
+        max: 5000000,
+        coeff: {24: 4.7951, 36: 3.257, 48: 2.4885, 60: 2.0278}
+      },
+      {
+        min: 500001,
+        max: 10000000,
+        coeff: {24: 4.7951, 36: 3.257, 48: 2.4885, 60: 2.0278}
+      },
+      {
+        min: 10000000,
+        max: Infinity,
+        coeff: {24: 4.7951, 36: 3.257, 48: 2.4885, 60: 2.0278}
+      }
+    ];
+
+    function calculerLoyer(montant, duree) {
+      let trancheTrouvee = tranches.find(t => montant >= t.min && montant <= t.max);
+      if (!trancheTrouvee) trancheTrouvee = tranches[tranches.length - 1];
+      const coeff = trancheTrouvee.coeff[duree];
+      if (!coeff) return null;
+      return (montant * coeff) / 100;
+    }
+
+    const inputMontant = document.getElementById("montant");
+    const selectDuree = document.getElementById("duree");
+    const btnCalcul = document.getElementById("btn-calcul");
+    const divResultat = document.getElementById("resultat");
+
+    btnCalcul.addEventListener("click", function () {
+      divResultat.textContent = "";
+
+      const valeurSaisie = inputMontant.value.trim();
+      const montant = parseFloat(valeurSaisie.replace(",", "."));
+      const duree = selectDuree.value;
+
+      if (!valeurSaisie || isNaN(montant)) {
+        alert("Veuillez saisir un montant valide.");
+        return;
+      }
+
+      if (montant <= 500) {
+        alert("Veuillez saisir un montant supérieur à 500 €.");
+        return;
+      }
+
+      const resultat = calculerLoyer(montant, duree);
+      if (!resultat) return;
+
+      const valeurFormatee = resultat.toLocaleString("fr-FR", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+      divResultat.innerHTML =
+        "Montant à régler : <strong>" + valeurFormatee + " € / mois</strong> sur " +
+        duree + " mois.";
+    });
+  </script>
+</body>
+</html>
